@@ -1,24 +1,47 @@
-# Logs
-logs
-*.log
+# ---------------------------------
+# 🛑 SECURITY & ENVIRONMENT (Most Important)
+# ---------------------------------
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+
+# ---------------------------------
+# 📦 DEPENDENCIES
+# ---------------------------------
+node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# ---------------------------------
+# 🏗️ BUILD OUTPUTS
+# ---------------------------------
+dist/
+dist-ssr/
 *.local
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# ---------------------------------
+# 🖥️ SYSTEM FILES (Mac/Windows garbage)
+# ---------------------------------
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
+Desktop.ini
+
+# ---------------------------------
+# ⚙️ IDE SETTINGS (Optional but recommended)
+# ---------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---------------------------------
+# 🧪 TESTING & LOGS
+# ---------------------------------
+coverage/
+*.lcov
+.nyc_output/

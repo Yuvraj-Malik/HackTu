@@ -1,190 +1,225 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  MapPin,
-  Sprout,
-  Ruler,
-  CheckCircle,
-  ArrowRight,
-  User,
-} from "lucide-react";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  MapPin, Ruler, Sprout, Droplets, Tractor, 
+  History, ArrowRight, CheckCircle, ChevronLeft 
+} from 'lucide-react';
 
 const Setup = () => {
   const navigate = useNavigate();
+  const [step, setStep] = useState(1); // Controls the 3-step wizard
 
-  // State to hold user choices
+  // Complex State for Deep Profiling
   const [formData, setFormData] = useState({
-    district: "Patiala", // Default to Problem Statement location
-    landSize: "",
-    soilType: "",
+    district: 'Patiala',
+    landSize: '',
+    soilType: '',
+    irrigation: '', // New: Tube Well / Canal / Rain
+    prevCrop: '',   // New: Paddy / Maize (Check for nitrogen)
+    machinery: [],  // New: Happy Seeder, Rotavator (Check for subsidy)
   });
 
-  // Voice Prompt on Load
-  useEffect(() => {
-    const msg = new SpeechSynthesisUtterance();
-    msg.text =
-      "Please set up your farm profile. Select your district and soil type.";
-    // msg.lang = 'hi-IN'; // Uncomment for Hindi demo
-    window.speechSynthesis.speak(msg);
-  }, []);
-
-  const handleSave = () => {
-    if (!formData.landSize || !formData.soilType) {
-      alert("Please select all options / कृपया सभी विकल्प चुनें");
-      return;
+  const handleToggleMachine = (machine) => {
+    if (formData.machinery.includes(machine)) {
+      setFormData({ ...formData, machinery: formData.machinery.filter(m => m !== machine) });
+    } else {
+      setFormData({ ...formData, machinery: [...formData.machinery, machine] });
     }
-    // Save to browser memory (Simulating a Backend)
-    localStorage.setItem("userProfile", JSON.stringify(formData));
-    navigate("/dashboard");
+  };
+
+  const handleNext = () => {
+    if (step < 3) setStep(step + 1);
+    else {
+      // Final Save
+      localStorage.setItem('userProfile', JSON.stringify(formData));
+      navigate('/dashboard');
+    }
+  };
+
+  const handleBack = () => {
+    if (step > 1) setStep(step - 1);
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      {/* --- LEFT PANEL (Visual Context) --- */}
-      {/* Hidden on mobile (hidden), visible on laptop (md:flex) */}
-      <div className="hidden md:flex w-1/3 bg-kisan-green text-white flex-col justify-center p-12 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-          {/* Decorative Pattern */}
-          <Sprout size={400} className="-ml-20 -mt-20" />
-        </div>
-
-        <div className="relative z-10">
-          <h2 className="text-4xl font-bold mb-6">
-            Let's Personalize your Experience
-          </h2>
-          <p className="text-lg opacity-90 mb-8 leading-relaxed">
-            We need your farm details to give accurate fertilizer and water
-            advice.
-            <br />
-            <br />
-            हम आपकी फसल के लिए सही सलाह देने के लिए ये जानकारी ले रहे हैं।
-          </p>
-
-          <div className="flex items-center gap-4 bg-white/10 p-4 rounded-xl backdrop-blur-sm">
-            <User size={32} />
-            <div>
-              <p className="font-bold">Privacy Protected</p>
-              <p className="text-sm opacity-80">
-                Your data stays on your device.
-              </p>
-            </div>
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      
+      {/* --- HEADER (Progress Bar) --- */}
+      <div className="bg-white p-4 shadow-sm sticky top-0 z-10">
+        <div className="max-w-xl mx-auto">
+          <div className="flex justify-between items-center mb-4">
+            <h1 className="font-bold text-xl text-gray-800">Farm Setup</h1>
+            <span className="text-sm font-bold text-kisan-green">Step {step}/3</span>
+          </div>
+          {/* Progress Line */}
+          <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-kisan-green transition-all duration-500"
+              style={{ width: `${(step / 3) * 100}%` }}
+            ></div>
           </div>
         </div>
       </div>
 
-      {/* --- RIGHT PANEL (The Form) --- */}
-      <div className="flex-1 p-6 md:p-12 flex flex-col justify-center overflow-y-auto">
-        <div className="max-w-2xl mx-auto w-full">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            Profile Setup / प्रोफाइल सेटअप
-          </h1>
-          <p className="text-gray-500 mb-8">Step 1 of 1</p>
-
-          <div className="space-y-8">
-            {/* 1. District Selection */}
-            <div className="space-y-3">
-              <label className="flex items-center gap-2 font-bold text-gray-700 text-lg">
-                <MapPin className="text-kisan-green" /> District / जिला
-              </label>
-              <select
+      <div className="flex-1 p-6 max-w-xl mx-auto w-full pb-24">
+        
+        {/* --- STEP 1: BASICS --- */}
+        {step === 1 && (
+          <div className="space-y-6 animate-fade-in">
+            <h2 className="text-2xl font-bold text-gray-700">📍 Location & Size</h2>
+            
+            {/* District */}
+            <div className="space-y-2">
+              <label className="font-semibold text-gray-600">Select District</label>
+              <select 
                 value={formData.district}
-                onChange={(e) =>
-                  setFormData({ ...formData, district: e.target.value })
-                }
-                className="w-full p-4 text-lg border-2 border-gray-200 rounded-xl focus:border-kisan-green focus:ring-2 focus:ring-green-100 outline-none transition bg-white"
+                onChange={(e) => setFormData({...formData, district: e.target.value})}
+                className="w-full p-4 border border-gray-300 rounded-xl bg-white text-lg font-bold outline-none focus:border-kisan-green focus:ring-2 focus:ring-green-100"
               >
-                <option value="Patiala">Patiala (पिटियाला)</option>
-                <option value="Ludhiana">Ludhiana (लुधियाना)</option>
-                <option value="Bathinda">Bathinda (बठिंडा)</option>
-                <option value="Amritsar">Amritsar (अमृतसर)</option>
-                <option value="Jalandhar">Jalandhar (जालंधर)</option>
+                <option value="Patiala">Patiala</option>
+                <option value="Ludhiana">Ludhiana</option>
+                <option value="Bathinda">Bathinda</option>
+                <option value="Amritsar">Amritsar</option>
               </select>
             </div>
 
-            {/* 2. Land Size (Cards) */}
-            <div className="space-y-3">
-              <label className="flex items-center gap-2 font-bold text-gray-700 text-lg">
-                <Ruler className="text-kisan-green" /> Land Size / जमीन का आकार
-              </label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {["Small (<2 Acre)", "Medium (2-5)", "Large (>5)"].map(
-                  (size) => (
-                    <button
-                      key={size}
-                      onClick={() =>
-                        setFormData({ ...formData, landSize: size })
-                      }
-                      className={`p-4 rounded-xl border-2 flex flex-col items-center gap-2 transition-all
-                      ${
-                        formData.landSize === size
-                          ? "border-kisan-green bg-green-50 text-kisan-green shadow-md scale-105"
-                          : "border-gray-200 hover:border-green-300 text-gray-600"
-                      }`}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center">
-                        {formData.landSize === size ? (
-                          <CheckCircle size={20} />
-                        ) : (
-                          <div className="w-4 h-4 border-2 rounded-full border-gray-300" />
-                        )}
-                      </div>
-                      <span className="font-semibold">{size}</span>
-                    </button>
-                  ),
-                )}
+            {/* Land Size */}
+            <div className="space-y-2">
+              <label className="font-semibold text-gray-600">Total Land Area (Acres)</label>
+              <div className="grid grid-cols-3 gap-3">
+                {['< 2', '2 - 5', '> 5'].map((size) => (
+                  <button
+                    key={size}
+                    onClick={() => setFormData({...formData, landSize: size})}
+                    className={`p-4 rounded-xl border-2 font-bold transition-all
+                      ${formData.landSize === size 
+                        ? 'border-kisan-green bg-green-50 text-kisan-green' 
+                        : 'border-gray-200 bg-white text-gray-500'}`}
+                  >
+                    {size} <span className="text-xs font-normal block">Acres</span>
+                  </button>
+                ))}
               </div>
             </div>
+          </div>
+        )}
 
-            {/* 3. Soil Type (Cards) */}
+        {/* --- STEP 2: WATER & SOIL (Scientific) --- */}
+        {step === 2 && (
+          <div className="space-y-6 animate-fade-in">
+            <h2 className="text-2xl font-bold text-gray-700">💧 Water & Soil</h2>
+            
+            {/* Irrigation Source */}
             <div className="space-y-3">
-              <label className="flex items-center gap-2 font-bold text-gray-700 text-lg">
-                <Sprout className="text-kisan-green" /> Soil Type / मिट्टी
-              </label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <label className="font-semibold text-gray-600">Main Water Source</label>
+              <div className="grid grid-cols-2 gap-3">
                 {[
-                  { id: "Clay", label: "Clay (Heavy)", color: "bg-amber-800" },
-                  { id: "Loamy", label: "Loamy (Mix)", color: "bg-amber-600" },
-                  {
-                    id: "Sandy",
-                    label: "Sandy (Light)",
-                    color: "bg-yellow-600",
-                  },
-                ].map((soil) => (
+                  { id: 'Tube Well', icon: '⚡' },
+                  { id: 'Canal', icon: '🌊' },
+                  { id: 'Rain Fed', icon: '🌧️' }
+                ].map((src) => (
                   <button
-                    key={soil.id}
-                    onClick={() =>
-                      setFormData({ ...formData, soilType: soil.id })
-                    }
-                    className={`p-4 rounded-xl border-2 flex flex-col items-center gap-3 transition-all
-                      ${
-                        formData.soilType === soil.id
-                          ? "border-kisan-green bg-green-50 shadow-md scale-105"
-                          : "border-gray-200 hover:border-green-300"
-                      }`}
+                    key={src.id}
+                    onClick={() => setFormData({...formData, irrigation: src.id})}
+                    className={`p-4 rounded-xl border-2 text-left transition-all
+                      ${formData.irrigation === src.id 
+                        ? 'border-blue-500 bg-blue-50 text-blue-700' 
+                        : 'border-gray-200 bg-white text-gray-600'}`}
                   >
-                    <div
-                      className={`w-12 h-12 rounded-full ${soil.color} opacity-80 border-4 border-white shadow-sm`}
-                    ></div>
-                    <span
-                      className={`font-semibold ${formData.soilType === soil.id ? "text-kisan-green" : "text-gray-600"}`}
-                    >
-                      {soil.label}
-                    </span>
+                    <span className="text-2xl mr-2">{src.icon}</span>
+                    <span className="font-bold">{src.id}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* SUBMIT BUTTON */}
-            <button
-              onClick={handleSave}
-              className="w-full bg-kisan-green hover:bg-green-800 text-white text-xl font-bold p-5 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mt-8 cursor-pointer"
-            >
-              Save & Continue <ArrowRight />
-            </button>
+            {/* Soil Type */}
+            <div className="space-y-3">
+              <label className="font-semibold text-gray-600">Soil Type</label>
+              <div className="grid grid-cols-3 gap-2">
+                {['Clay', 'Loam', 'Sandy'].map((soil) => (
+                  <button
+                    key={soil}
+                    onClick={() => setFormData({...formData, soilType: soil})}
+                    className={`p-3 rounded-xl border-2 font-bold transition-all text-sm
+                      ${formData.soilType === soil 
+                        ? 'border-amber-600 bg-amber-50 text-amber-800' 
+                        : 'border-gray-200 bg-white text-gray-500'}`}
+                  >
+                    {soil}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* --- STEP 3: HISTORY & ASSETS (The "Punjab" Context) --- */}
+        {step === 3 && (
+          <div className="space-y-6 animate-fade-in">
+            <h2 className="text-2xl font-bold text-gray-700">🚜 Farm History</h2>
+            
+            {/* Previous Crop (Crucial for Stubble logic) */}
+            <div className="space-y-3">
+              <label className="font-semibold text-gray-600">Previous Harvest (Last Season)</label>
+              <div className="flex gap-4">
+                {['Paddy (Rice)', 'Maize', 'Cotton'].map((crop) => (
+                  <button
+                    key={crop}
+                    onClick={() => setFormData({...formData, prevCrop: crop})}
+                    className={`flex-1 p-4 rounded-xl border-2 font-bold transition-all
+                      ${formData.prevCrop === crop 
+                        ? 'border-kisan-green bg-green-50 text-kisan-green' 
+                        : 'border-gray-200 bg-white text-gray-500'}`}
+                  >
+                    {crop}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Machinery (Checkboxes) */}
+            <div className="space-y-3">
+              <label className="font-semibold text-gray-600">Machinery You Own</label>
+              <div className="space-y-2">
+                {['Tractor', 'Happy Seeder', 'Rotavator'].map((machine) => (
+                  <button
+                    key={machine}
+                    onClick={() => handleToggleMachine(machine)}
+                    className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all
+                      ${formData.machinery.includes(machine)
+                        ? 'border-kisan-green bg-green-50 text-kisan-green' 
+                        : 'border-gray-200 bg-white text-gray-500'}`}
+                  >
+                    <span className="font-bold">{machine}</span>
+                    {formData.machinery.includes(machine) && <CheckCircle size={20} />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
+
+      {/* --- FOOTER ACTIONS --- */}
+      <div className="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 p-4 flex gap-4 z-20">
+        {step > 1 && (
+          <button 
+            onClick={handleBack}
+            className="px-6 py-4 rounded-xl font-bold text-gray-500 hover:bg-gray-100"
+          >
+            <ChevronLeft />
+          </button>
+        )}
+        
+        <button 
+          onClick={handleNext}
+          className="flex-1 bg-kisan-green hover:bg-green-800 text-white font-bold py-4 rounded-xl shadow-lg flex items-center justify-center gap-2"
+        >
+          {step === 3 ? "Complete Setup" : "Next Step"} <ArrowRight />
+        </button>
+      </div>
+
     </div>
   );
 };

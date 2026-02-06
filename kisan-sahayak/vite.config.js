@@ -6,6 +6,16 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [
     react(),
-    tailwindcss(), // <--- Just add this!
+    tailwindcss(), // ✅ Keeps your UI working
   ],
+  server: {
+    proxy: {
+      // ✅ Adds the "Secret Tunnel" for Hugging Face
+      '/api/hf': {
+        target: 'https://api-inference.huggingface.co',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/hf/, '')
+      }
+    }
+  }
 })
