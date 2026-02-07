@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "version": "1.0",
+    "description": "Disease + Weather based advisory rules"
+  },
+  "rules": [
+    {
+      "disease": "Leaf_Blight",
+      "conditions": {
+        "temperature": { "gt": 25 },
+        "humidity": { "gt": 70 },
+        "rain_expected": true
+      },
+      "advisory": {
+        "risk_level": "High",
+        "actions": [
+          "Do not spray before rain",
+          "Spray Mancozeb after rain stops",
+          "Remove infected leaves immediately"
+        ]
+      }
+    },
+
+    {
+      "disease": "Leaf_Blight",
+      "conditions": {
+        "humidity": { "gt": 70 }
+      },
+      "advisory": {
+        "risk_level": "Medium",
+        "actions": [
+          "Avoid overhead irrigation",
+          "Monitor crop closely"
+        ]
+      }
+    },
+
+    {
+      "disease": "Bacterial_Spot",
+      "conditions": {
+        "temperature": { "gt": 28 },
+        "humidity": { "gt": 65 }
+      },
+      "advisory": {
+        "risk_level": "High",
+        "actions": [
+          "Use copper-based bactericide",
+          "Avoid leaf wetting",
+          "Improve plant spacing"
+        ]
+      }
+    },
+
+    {
+      "disease": "Leaf_Rust",
+      "conditions": {
+        "temperature": { "between": [15, 25] },
+        "humidity": { "gt": 60 }
+      },
+      "advisory": {
+        "risk_level": "High",
+        "actions": [
+          "Spray Propiconazole",
+          "Avoid excess nitrogen fertilizer"
+        ]
+      }
+    },
+
+    {
+      "disease": "Healthy",
+      "conditions": {
+        "rain_expected": false,
+        "temperature": { "gt": 30 }
+      },
+      "advisory": {
+        "risk_level": "Low",
+        "actions": [
+          "Increase irrigation frequency",
+          "Continue regular monitoring"
+        ]
+      }
+    }
+  ]
+}

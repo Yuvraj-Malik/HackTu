@@ -1,0 +1,60 @@
+# ===============================
+# GENERAL
+# ===============================
+.DS_Store
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# ===============================
+# NODE / REACT
+# ===============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# React build
+build/
+dist/
+
+# ===============================
+# PYTHON / FASTAPI
+# ===============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+venv/
+env/
+.venv/
+
+# ===============================
+# UPLOADS / TEMP FILES
+# ===============================
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# ===============================
+# DATABASE
+# ===============================
+*.sqlite
+*.db
+
+# ===============================
+# IDE / EDITOR
+# ===============================
+.vscode/
+.idea/
+
+# ===============================
+# LOGS
+# ===============================
+logs/
+*.log

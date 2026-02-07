@@ -1,0 +1,40 @@
+{
+  "Potato": {
+    "Leaf_Blight": {
+      "cause": "Fungal infection due to high humidity",
+      "remedies": [
+        "Remove infected leaves",
+        "Spray Mancozeb or Chlorothalonil",
+        "Avoid overhead irrigation"
+      ]
+    },
+    "Healthy": {
+      "remedies": [
+        "Maintain proper irrigation",
+        "Monitor crop regularly"
+      ]
+    }
+  },
+
+  "Tomato": {
+    "Bacterial_Spot": {
+      "cause": "Bacterial infection favored by warm and humid weather",
+      "remedies": [
+        "Use copper-based bactericide",
+        "Avoid leaf wetting",
+        "Ensure proper plant spacing"
+      ]
+    }
+  },
+
+  "Wheat": {
+    "Leaf_Rust": {
+      "cause": "Fungal disease spread by wind and humidity",
+      "remedies": [
+        "Spray Propiconazole",
+        "Use resistant varieties",
+        "Avoid excess nitrogen"
+      ]
+    }
+  }
+}

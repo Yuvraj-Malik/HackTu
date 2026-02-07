@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "version": "1.2",
+    "description": "Weather + Disease based advisory rules with safe fallback"
+  },
+  "rules": [
+    {
+      "disease": "leaf_blight",
+      "conditions": {
+        "temperature": { "gt": 25 },
+        "humidity": { "gt": 70 },
+        "rain_expected": true
+      },
+      "advisory": {
+        "risk_level": "High",
+        "actions": [
+          "Do NOT spray before rain",
+          "Spray Mancozeb after rain stops",
+          "Remove infected leaves immediately"
+        ]
+      }
+    },
+    {
+      "disease": "leaf_blight",
+      "conditions": {
+        "humidity": { "gt": 70 }
+      },
+      "advisory": {
+        "risk_level": "Medium",
+        "actions": [
+          "Monitor crop closely",
+          "Avoid overhead irrigation"
+        ]
+      }
+    },
+    {
+      "disease": "bacterial_spot",
+      "conditions": {
+        "temperature": { "gt": 28 },
+        "humidity": { "gt": 65 }
+      },
+      "advisory": {
+        "risk_level": "High",
+        "actions": [
+          "Use copper-based bactericide",
+          "Avoid leaf wetting",
+          "Improve plant spacing"
+        ]
+      }
+    },
+    {
+      "disease": "leaf_rust",
+      "conditions": {
+        "temperature": { "between": [15, 25] },
+        "humidity": { "gt": 60 }
+      },
+      "advisory": {
+        "risk_level": "High",
+        "actions": [
+          "Spray Propiconazole",
+          "Avoid excess nitrogen fertilizer"
+        ]
+      }
+    },
+    {
+      "disease": "healthy",
+      "conditions": {
+        "rain_expected": false,
+        "temperature": { "gt": 30 }
+      },
+      "advisory": {
+        "risk_level": "Low",
+        "actions": [
+          "Increase irrigation frequency",
+          "Continue regular monitoring"
+        ]
+      }
+    },
+    {
+      "disease": "leaf_blight",
+      "conditions": {},
+      "advisory": {
+        "risk_level": "Medium",
+        "actions": [
+          "Apply preventive fungicide",
+          "Monitor crop twice a week"
+        ]
+      }
+    },
+    {
+      "disease": "bacterial_spot",
+      "conditions": {},
+      "advisory": {
+        "risk_level": "Medium",
+        "actions": [
+          "Apply copper spray preventively",
+          "Ensure good air circulation"
+        ]
+      }
+    },
+    {
+      "disease": "leaf_rust",
+      "conditions": {},
+      "advisory": {
+        "risk_level": "Medium",
+        "actions": [
+          "Apply preventive fungicide",
+          "Monitor crop twice a week",
+          "Maintain proper field sanitation"
+        ]
+      }
+    }
+  ]
+}
