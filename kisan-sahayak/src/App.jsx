@@ -6,7 +6,6 @@ import DashboardLayout from './components/DashboardLayout';
 
 // Pages
 import Landing from './pages/Landing';
-import Login from './pages/Login';
 import ProfileSetup from './components/ProfileSetup';
 import Dashboard from './pages/Dashboard';
 import AdvisoryInput from './pages/AdvisoryInput';
@@ -14,10 +13,7 @@ import AdvisoryResult from './pages/AdvisoryResult';
 import PestCheck from './pages/PestCheck';
 import MandiPrices from './pages/MandiPrices';
 import Schemes from './pages/Schemes';
-import TalkToExpert from './pages/TalkToExpert'; // 🟢 IMPORT THIS
-
-// Components
-import ChatBot from './components/ChatBot'; 
+import TalkToExpert from './pages/TalkToExpert';
 
 function App() {
   const [language, setLanguage] = useState(() => {
@@ -26,15 +22,17 @@ function App() {
 
   return (
     <BrowserRouter>
-      <ChatBot />
+      {/* 🔴 REMOVED CHATBOT FROM HERE */}
 
       <Routes>
-        {/* PUBLIC ROUTES */}
+        {/* PUBLIC ROUTES (No Chatbot) */}
         <Route path="/" element={<Landing onLanguageSelect={setLanguage} />} />
-        <Route path="/login" element={<Login lang={language} />} />
         <Route path="/setup" element={<ProfileSetup lang={language} />} />
+        
+        {/* Redirect old login to setup */}
+        <Route path="/login" element={<Navigate to="/setup" />} />
 
-        {/* PROTECTED ROUTES */}
+        {/* PROTECTED ROUTES (Chatbot will be inside DashboardLayout) */}
         <Route element={<DashboardLayout />}>
            <Route path="/dashboard" element={<Dashboard lang={language} />} />
            <Route path="/advisory/new" element={<AdvisoryInput />} />
@@ -42,8 +40,6 @@ function App() {
            <Route path="/pest-check" element={<PestCheck />} />
            <Route path="/mandi" element={<MandiPrices />} />
            <Route path="/schemes" element={<Schemes />} />
-           
-           {/* 🟢 NEW ROUTE ADDED HERE */}
            <Route path="/expert" element={<TalkToExpert />} />
         </Route>
 
