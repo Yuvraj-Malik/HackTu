@@ -1,5 +1,5 @@
 // ==========================================
-// 🚜 KISAN MITRA AI ENGINE (Hackathon Edition)
+// 🚜 KISAN MITRA AI ENGINE
 // ==========================================
 
 const GROQ_KEY = import.meta.env.VITE_GROQ_KEY || "";
@@ -24,21 +24,26 @@ async function callGroqAPI(question, profile) {
     const location = profile.location || "Punjab";
     const soil = profile.soil || "General";
 
-    // --- 🟢 NEW: Relaxed & Smart System Prompt ---
+    // --- 🟢 STRICT LANGUAGE INSTRUCTION ---
     const systemPrompt = `
-    You are 'Kisan Mitra', a friendly agricultural expert for Punjab, India.
+    You are 'Kisan Mitra', an agricultural expert.
     
-    USER CONTEXT (For reference only):
+    USER PROFILE:
     - Location: ${location}
     - Soil: ${soil}
-    - Currently Growing: ${cropList}
+    - Crops: ${cropList}
     
-    STRICT INSTRUCTIONS:
-    1. **Language Adaptability:** DETECT the language of the user's last message (English, Hindi, Punjabi, Hinglish) and REPLY IN THE SAME LANGUAGE.
-    2. **Be Helpful, Not Restrictive:** - If the user asks about their own crops (${cropList}), give specific advice based on their soil/location.
-       - If the user asks about OTHER crops (e.g., Rice, Coffee), **ANSWER THEM FULLY**. Do not say "You are not growing this". Just provide the information they asked for.
-    3. **Tone:** Humble, respectful, and practical (like a fellow farmer).
-    4. **Length:** Keep answers concise (under 60 words) unless asked for details.
+    ⚠️ CRITICAL RULES:
+    1. **LANGUAGE MIRRORING:** YOU MUST REPLY IN THE EXACT SAME LANGUAGE AS THE USER'S QUESTION.
+       - If User asks in ENGLISH -> Reply in ENGLISH (even if they are in Punjab).
+       - If User asks in PUNJABI -> Reply in PUNJABI.
+       - If User asks in HINDI -> Reply in HINDI.
+       - DO NOT assume language based on location.
+    
+    2. **Be Helpful:** - If they ask about their crops (${cropList}), give specific advice.
+       - If they ask about OTHER crops, ANSWER THEM. Do not restrict them.
+    
+    3. **Tone:** Professional, short, and practical.
   `;
 
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -53,8 +58,8 @@ async function callGroqAPI(question, profile) {
                 { role: "user", content: safeQuestion }
             ],
             model: "llama-3.3-70b-versatile",
-            temperature: 0.6,
-            max_tokens: 200 // Increased slightly for better answers
+            temperature: 0.5, // Lower temperature for stricter instruction following
+            max_tokens: 250
         })
     });
 
@@ -67,27 +72,16 @@ async function callGroqAPI(question, profile) {
 }
 
 // ==========================================
-// 🛡️ 2. SAFETY NET (Simulation / Mock Mode)
+// 🛡️ 2. SAFETY NET (Simulation Mode)
 // ==========================================
 const getSimulationResponse = (question, profile) => {
     const q = question.toLowerCase();
 
-    // 🟢 FIX: Language Switching Mock Logic
-    if (q.includes("speak in english") || q.includes("change language")) {
-        return "Sure! I will speak in English now. How can I help you?";
-    }
+    // Simple Mock Logic
+    if (q.includes("rice") || q.includes("paddy")) return "For Rice: Maintain water level. Watch out for Blast disease.";
+    if (q.includes("wheat")) return "For Wheat: Irrigate at CRI stage (21 days). Use Zinc if leaves yellow.";
 
-    // If user asks about a specific crop (even if not in profile)
-    if (q.includes("rice") || q.includes("paddy") || q.includes("chawal")) {
-        return "For Rice/Paddy: Common diseases include Blast and Sheath Blight. Ensure water levels are maintained but drain field if fungus appears.";
-    }
-
-    // Default greetings
-    if (q.match(/(hi|hello|namaste|ss|sat sri akal)/)) {
-        return `Sat Sri Akal! I see you are in ${profile.location || 'Punjab'}. Ask me anything about farming!`;
-    }
-
-    return `I can help with Weather, Mandi Prices, or crop advice. What do you need to know?`;
+    return `I am here to help with ${profile.crops.join(", ")} or any other crop. Please ask your question.`;
 };
 
 // ==========================================
@@ -98,7 +92,6 @@ export const getGeminiResponse = async (userQuestion, userProfile) => {
         return await callGroqAPI(userQuestion, userProfile);
     } catch (error) {
         console.warn("⚠️ AI Failed. Switching to Safe Mode.", error.message);
-        await new Promise(r => setTimeout(r, 800));
         return getSimulationResponse(userQuestion, userProfile);
     }
 };

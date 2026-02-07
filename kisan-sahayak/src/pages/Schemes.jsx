@@ -1,33 +1,19 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   ScrollText,
   ExternalLink,
   ShieldCheck,
   Tractor,
+  Banknote,
+  FileText
 } from "lucide-react";
 
 const Schemes = () => {
-  const navigate = useNavigate();
   const [schemes, setSchemes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // --- INTEGRATION ZONE FOR BACKEND TEAM ---
-    // Endpoint Goal: GET /api/schemes
-    // const fetchSchemes = async () => {
-    //   try {
-    //     const res = await fetch('YOUR_BACKEND_URL_HERE/api/schemes');
-    //     const data = await res.json();
-    //     setSchemes(data);
-    //   } catch (err) {
-    //     console.error("Failed to load schemes");
-    //   }
-    // };
-
-    // --- MOCK DATA (What the Frontend Expects) ---
-    // Tell backend: "Please send data in exactly this format"
+    // --- MOCK DATA (With Real Links) ---
     setTimeout(() => {
       setSchemes([
         {
@@ -35,10 +21,9 @@ const Schemes = () => {
           title: "Sub-Mission on Agricultural Mechanization (SMAM)",
           provider: "Central Govt",
           benefit: "50-80% Subsidy on Happy Seeder",
-          description:
-            "Get financial help to buy machinery for stubble management instead of burning it.",
+          description: "Get financial help to buy machinery for stubble management instead of burning it.",
           link: "https://agrimachinery.nic.in/",
-          icon: "tractor", // frontend maps this string to an icon
+          icon: "tractor", 
           active: true,
         },
         {
@@ -46,8 +31,7 @@ const Schemes = () => {
           title: "Pradhan Mantri Fasal Bima Yojana",
           provider: "Ministry of Agriculture",
           benefit: "Insurance against Crop Loss",
-          description:
-            "Protection against unseasonal rains, pests, and natural calamities.",
+          description: "Protection against unseasonal rains, pests, and natural calamities.",
           link: "https://pmfby.gov.in/",
           icon: "shield",
           active: true,
@@ -57,95 +41,113 @@ const Schemes = () => {
           title: "Soil Health Card Scheme",
           provider: "Punjab Dept of Agriculture",
           benefit: "Free Soil Testing",
-          description:
-            "Get your soil tested every 2 years to know exact fertilizer dosage.",
-          link: "#",
+          description: "Get your soil tested every 2 years to know exact fertilizer dosage.",
+          link: "https://www.soilhealth.dac.gov.in/",
           icon: "doc",
           active: true,
         },
+        {
+          id: 4,
+          title: "PM Kisan Samman Nidhi",
+          provider: "Central Govt",
+          benefit: "₹6,000 per year direct transfer",
+          description: "Direct income support to farmer families to help with input costs.",
+          link: "https://pmkisan.gov.in/",
+          icon: "money",
+          active: true,
+        }
       ]);
       setLoading(false);
     }, 800);
   }, []);
 
-  // Helper to pick icons based on data
+  // Helper to pick icons
   const getIcon = (type) => {
-    if (type === "tractor")
-      return <Tractor size={28} className="text-blue-600" />;
-    if (type === "shield")
-      return <ShieldCheck size={28} className="text-green-600" />;
-    return <ScrollText size={28} className="text-amber-600" />;
+    switch (type) {
+      case "tractor": return <Tractor size={24} className="text-blue-600" />;
+      case "shield": return <ShieldCheck size={24} className="text-purple-600" />;
+      case "doc": return <FileText size={24} className="text-orange-600" />;
+      case "money": return <Banknote size={24} className="text-green-600" />;
+      default: return <ScrollText size={24} className="text-gray-600" />;
+    }
   };
 
+  const getColor = (type) => {
+    switch (type) {
+        case "tractor": return "bg-blue-50 text-blue-700";
+        case "shield": return "bg-purple-50 text-purple-700";
+        case "doc": return "bg-orange-50 text-orange-700";
+        case "money": return "bg-green-50 text-green-700";
+        default: return "bg-gray-50 text-gray-700";
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="max-w-5xl mx-auto animate-fade-in pb-10">
+      
       {/* Header */}
-      <div className="bg-white p-4 shadow-sm flex items-center gap-4 sticky top-0 z-10">
-        <button
-          onClick={() => navigate("/dashboard")}
-          className="p-2 hover:bg-gray-100 rounded-full"
-        >
-          <ArrowLeft className="text-gray-600" />
-        </button>
-        <h1 className="text-xl font-bold text-gray-800">
-          Govt Schemes / सरकारी योजनाएं
-        </h1>
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+          <FileText className="text-blue-600" /> Government Schemes
+        </h2>
+        <p className="text-gray-500 text-sm mt-1">Latest subsidies and benefits for farmers.</p>
       </div>
 
-      <div className="flex-1 p-4 max-w-3xl mx-auto w-full">
+      {/* Content */}
+      <div className="space-y-4">
         {loading ? (
-          <div className="space-y-4">
-            {/* Skeleton Loading State */}
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-32 bg-gray-200 rounded-xl animate-pulse"
-              ></div>
-            ))}
-          </div>
+          // Skeleton Loader
+          [1, 2, 3].map((i) => (
+            <div key={i} className="h-32 bg-gray-100 rounded-2xl animate-pulse"></div>
+          ))
         ) : (
-          <div className="space-y-4">
-            {schemes.map((scheme) => (
-              <div
-                key={scheme.id}
-                className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow group"
-              >
-                <div className="flex items-start gap-4 mb-3">
-                  <div className="p-3 bg-gray-50 rounded-full group-hover:bg-blue-50 transition-colors">
-                    {getIcon(scheme.icon)}
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded-full uppercase tracking-wide">
-                      {scheme.provider}
-                    </span>
-                    <h3 className="text-lg font-bold text-gray-800 mt-1 leading-tight">
-                      {scheme.title}
-                    </h3>
-                  </div>
-                </div>
-
-                <div className="pl-[4.5rem]">
-                  <p className="font-bold text-green-700 mb-1">
-                    ✅ {scheme.benefit}
-                  </p>
-                  <p className="text-gray-500 text-sm leading-relaxed mb-4">
-                    {scheme.description}
-                  </p>
-
-                  <a
-                    href={scheme.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:underline"
-                  >
-                    Apply / More Info <ExternalLink size={16} />
-                  </a>
-                </div>
+          schemes.map((scheme) => (
+            <div key={scheme.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all flex flex-col md:flex-row md:items-start gap-6 group">
+              
+              {/* Icon Box */}
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 ${getColor(scheme.icon)} group-hover:scale-105 transition-transform`}>
+                {getIcon(scheme.icon)}
               </div>
-            ))}
-          </div>
+
+              {/* Text Content */}
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded-md tracking-wider">
+                    {scheme.provider}
+                  </span>
+                  {scheme.active && (
+                    <span className="text-[10px] text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded-md flex items-center gap-1">
+                      ● Active
+                    </span>
+                  )}
+                </div>
+                
+                <h3 className="text-lg font-bold text-gray-800 mb-1 leading-tight">{scheme.title}</h3>
+                
+                <p className="font-bold text-green-700 text-sm mb-2 flex items-center gap-1">
+                   {scheme.benefit}
+                </p>
+                
+                <p className="text-sm text-gray-500 leading-relaxed mb-4 max-w-2xl">
+                  {scheme.description}
+                </p>
+
+                {/* Apply Button */}
+                <a 
+                  href={scheme.link} 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-200 text-gray-700 font-bold text-sm rounded-xl hover:bg-gray-50 hover:border-gray-300 hover:text-blue-600 transition-all"
+                >
+                  View Details & Apply <ExternalLink size={16} />
+                </a>
+              </div>
+
+            </div>
+          ))
         )}
       </div>
+
     </div>
   );
 };

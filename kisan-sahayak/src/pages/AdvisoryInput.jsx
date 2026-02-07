@@ -1,116 +1,84 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Sprout, Calendar, ArrowRight, ArrowLeft } from "lucide-react";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Sprout, Calendar, ArrowRight } from 'lucide-react';
 
 const AdvisoryInput = () => {
   const navigate = useNavigate();
-  const [selectedCrop, setSelectedCrop] = useState("");
+  const [sowingDate, setSowingDate] = useState('2026-02-07');
+  const [selectedCrop, setSelectedCrop] = useState('Wheat');
 
-  // Hardcoded crops for the demo (Punjab Context)
-  const crops = [
-    {
-      id: "Wheat",
-      name: "Wheat",
-      hindi: "गेहूँ",
-      color: "bg-amber-100 border-amber-300",
-    },
-    {
-      id: "Rice",
-      name: "Rice",
-      hindi: "धान",
-      color: "bg-green-100 border-green-300",
-    },
-    {
-      id: "Cotton",
-      name: "Cotton",
-      hindi: "कपास",
-      color: "bg-purple-100 border-purple-300",
-    },
-    {
-      id: "Maize",
-      name: "Maize",
-      hindi: "मक्का",
-      color: "bg-yellow-100 border-yellow-300",
-    },
+  const CROPS = [
+    { name: 'Wheat', label: 'Wheat', sub: 'गेहूँ' },
+    { name: 'Rice', label: 'Rice', sub: 'धान' },
+    { name: 'Cotton', label: 'Cotton', sub: 'कपास' },
+    { name: 'Maize', label: 'Maize', sub: 'मक्का' },
   ];
 
-  const handleSubmit = () => {
-    if (!selectedCrop) {
-      alert("Please select a crop / कृपया फसल चुनें");
-      return;
-    }
-    // Pass data to the Result Page
-    navigate("/advisory/result", { state: { crop: selectedCrop } });
+  const handleGetAdvice = () => {
+    // Pass data to result page
+    navigate('/advisory/result', { state: { crop: selectedCrop, date: sowingDate } });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header */}
-      <div className="bg-white p-4 shadow-sm flex items-center gap-4">
-        <button
-          onClick={() => navigate("/dashboard")}
-          className="p-2 hover:bg-gray-100 rounded-full"
-        >
-          <ArrowLeft className="text-gray-600" />
-        </button>
-        <h1 className="text-xl font-bold text-gray-800">
-          New Advisory / नई सलाह
-        </h1>
-      </div>
+    <div className="max-w-4xl mx-auto animate-fade-in">
+      
+      {/* 🟢 CLEANED HEADER: Removed Back Button & Extra Title */}
+      <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <Sprout className="text-green-600" /> Crop Advisory
+      </h2>
 
-      <div className="flex-1 p-6 max-w-3xl mx-auto w-full flex flex-col justify-center">
-        {/* Question 1: Crop Selection */}
-        <div className="mb-8 animate-fade-in">
-          <label className="flex items-center gap-2 text-xl font-bold text-gray-700 mb-6">
-            <Sprout className="text-kisan-green" />
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        
+        {/* Question 1 */}
+        <div className="mb-8 text-center">
+          <label className="text-lg font-bold text-gray-700 flex items-center justify-center gap-2 mb-6">
+            <Sprout size={20} className="text-green-600" />
             What are you sowing? / आप क्या बो रहे हैं?
           </label>
-
+          
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {crops.map((crop) => (
+            {CROPS.map((crop) => (
               <button
-                key={crop.id}
-                onClick={() => setSelectedCrop(crop.id)}
-                className={`p-6 rounded-2xl border-2 flex flex-col items-center gap-3 transition-all h-40 justify-center
-                  ${
-                    selectedCrop === crop.id
-                      ? `${crop.color} shadow-lg scale-105 ring-2 ring-offset-2 ring-green-500`
-                      : "bg-white border-gray-200 hover:border-green-200 hover:shadow-md"
-                  }`}
+                key={crop.name}
+                onClick={() => setSelectedCrop(crop.name)}
+                className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${
+                  selectedCrop === crop.name 
+                    ? 'border-green-600 bg-green-50 text-green-700' 
+                    : 'border-gray-200 hover:border-green-200 text-gray-600'
+                }`}
               >
-                {/* Placeholder for Crop Icon - Using Sprout for all, but colors differ */}
-                <div className={`p-3 rounded-full bg-white shadow-sm`}>
-                  <Sprout size={32} className="text-gray-700" />
-                </div>
-                <div className="text-center">
-                  <p className="font-bold text-lg text-gray-800">{crop.name}</p>
-                  <p className="text-sm text-gray-500">{crop.hindi}</p>
+                <Sprout size={24} />
+                <div>
+                  <div className="font-bold">{crop.label}</div>
+                  <div className="text-xs opacity-70">{crop.sub}</div>
                 </div>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Question 2: Date Selection */}
-        <div className="mb-8 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-          <label className="flex items-center gap-2 text-lg font-bold text-gray-700 mb-4">
-            <Calendar className="text-kisan-green" />
+        {/* Question 2 */}
+        <div className="mb-8">
+          <label className="text-sm font-bold text-gray-700 flex items-center gap-2 mb-2">
+            <Calendar size={18} className="text-green-600" />
             Sowing Date / बुवाई की तारीख
           </label>
-          <input
-            type="date"
-            defaultValue={new Date().toISOString().split("T")[0]}
-            className="w-full p-4 border-2 border-gray-200 rounded-xl text-lg outline-none focus:border-kisan-green"
+          <input 
+            type="date" 
+            value={sowingDate}
+            onChange={(e) => setSowingDate(e.target.value)}
+            className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 outline-none"
           />
         </div>
 
         {/* Action Button */}
-        <button
-          onClick={handleSubmit}
-          className="w-full bg-kisan-green hover:bg-green-800 text-white text-xl font-bold p-5 rounded-xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-3"
+        <button 
+          onClick={handleGetAdvice}
+          className="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-xl shadow-lg shadow-green-700/30 flex items-center justify-center gap-2 transition-transform active:scale-95"
         >
-          Get Advice / सलाह प्राप्त करें <ArrowRight />
+          Get Advice / सलाह प्राप्त करें <ArrowRight size={20} />
         </button>
+
       </div>
     </div>
   );
