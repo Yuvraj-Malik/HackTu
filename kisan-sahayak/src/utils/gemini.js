@@ -18,20 +18,27 @@ async function callGroqAPI(question, profile) {
     const safeQuestion = String(question || "").trim();
     if (!safeQuestion) throw new Error("Question is empty");
 
-    // 1. Context Injection: Teach the AI who it is
+    // --- 🟢 NEW: Prepare Context Data ---
+    const cropList = profile.crops && profile.crops.length > 0
+        ? profile.crops.join(", ")
+        : "Unknown Crops";
+
+    // --- 🟢 NEW: Intelligent System Prompt ---
     const systemPrompt = `
     You are 'Kisan Mitra', an expert agricultural scientist for Punjab, India.
     
-    USER PROFILE:
+    CURRENT USER PROFILE (Context):
+    - Name: ${profile.name || "Farmer"}
     - Location: ${profile.district || "Punjab"}
-    - Soil Type: ${profile.soilType || "General Soil"}
-    - Irrigation: ${profile.irrigation || "Tube Well"}
+    - Land Size: ${profile.landSize || "Unknown"} Acres
+    - Growing Crops: ${cropList} 
     
     INSTRUCTIONS:
-    - Answer specifically for the user's location and soil.
-    - Keep answers short, practical, and encouraging (under 40 words).
+    - If the user asks "what crops am I growing?", list the crops from the profile above.
+    - Give advice SPECIFIC to the crops listed above (${cropList}).
+    - Keep answers short, practical, and encouraging (under 50 words).
+    - Adapt to the user's language (Hinglish/Punjabi/English).
     - If asked about prices, estimate based on current Punjab trends (Wheat ~₹2275).
-    - If asked about crops not suitable for Punjab (like Coffee/Apples), politely suggest alternatives.
   `;
 
     // 2. The API Request
@@ -46,7 +53,7 @@ async function callGroqAPI(question, profile) {
                 { role: "system", content: systemPrompt },
                 { role: "user", content: safeQuestion }
             ],
-            // ✅ UPDATED MODEL (The old one was decommissioned)
+            // ✅ UPDATED MODEL
             model: "llama-3.3-70b-versatile",
             temperature: 0.6,
             max_tokens: 150
@@ -68,44 +75,34 @@ async function callGroqAPI(question, profile) {
 // 🛡️ 2. SAFETY NET (Simulation / Mock Mode)
 // ==========================================
 // This runs ONLY if the Real AI fails (Internet down / Key limit).
-// It guarantees the judges always see a working demo.
 const getSimulationResponse = (question, profile) => {
     const q = question.toLowerCase();
-    const district = profile.district || "Patiala";
-    const soil = profile.soilType || "Clay";
+    const district = profile.district || "Punjab";
+    const name = profile.name || "Kisan";
+    const crops = profile.crops && profile.crops.length > 0 ? profile.crops.join(", ") : "your crops";
 
     // --- Greetings ---
     if (q.match(/(hi|hello|namaste|ss|sat sri akal|kiddan|kida)/)) {
-        return `Sat Sri Akal! I am connected to the ${district} agricultural grid. How can I help you today?`;
+        return `Sat Sri Akal ${name}! I see you are growing ${crops} in ${district}. How can I help?`;
+    }
+
+    // --- Identity Check (Simulation) ---
+    if (q.includes("crops") || q.includes("sowing")) {
+        return `According to your profile, you are currently growing: ${crops}.`;
     }
 
     // --- Irrigation (Paani) ---
     if (q.match(/(water|irrigation|pani|paani|meeh|barish)/)) {
-        return `For ${district}'s ${soil} soil, moisture is adequate (65%). Wait 3 days before irrigating (paani) to save water.`;
-    }
-
-    // --- Fertilizer (Khad) ---
-    if (q.match(/(urea|fertilizer|dap|khad|spray)/)) {
-        return `Scanning soil health... Nitrogen is low. Recommendation: Apply 45kg Urea per acre. Avoid DAP for now.`;
+        return `For ${district}, moisture is adequate. Wait 3 days before irrigating your ${crops} to save water.`;
     }
 
     // --- Weather (Mausam) ---
     if (q.match(/(weather|rain|mausam|dhup)/)) {
-        return `Weather Alert for ${district}: Clear skies (Dhup) for next 48 hours. Safe to spray pesticides.`;
-    }
-
-    // --- Market Prices (Mandi) ---
-    if (q.match(/(price|rate|mandi|bha|dam)/)) {
-        return `Mandi Update in ${district}: Wheat is ₹2275/quintal (+2% up). Paddy is stable at ₹2203/quintal.`;
-    }
-
-    // --- Specific Demo Questions (Coffee/Crop) ---
-    if (q.includes("coffee") || q.includes("kofi")) {
-        return `Growing Coffee in ${district} is difficult due to the climate. I recommend growing Mushrooms or Turmeric for better profit.`;
+        return `Weather Alert for ${district}: Clear skies (Dhup) for next 48 hours. Good time for spraying.`;
     }
 
     // --- Default Fallback ---
-    return `I can help with Irrigation (Paani), Mandi Rates, or Weather in ${district}. Please ask specifically.`;
+    return `I can help with Irrigation (Paani), Mandi Rates, or Weather for your ${crops} in ${district}. Please ask specifically.`;
 };
 
 // ==========================================

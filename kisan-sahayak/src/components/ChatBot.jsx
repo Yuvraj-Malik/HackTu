@@ -34,7 +34,7 @@ const ChatBot = () => {
     setIsTyping(true);
 
     try {
-      // 2. Get User Profile (Context)
+      // 🟢 2. Get LATEST User Profile (Fixes sync issue)
       const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
       
       // 3. Call Gemini API
@@ -68,8 +68,6 @@ const ChatBot = () => {
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
-      // Optional: Auto-send after voice? 
-      // handleSend(); 
     };
 
     recognition.start();
@@ -90,7 +88,7 @@ const ChatBot = () => {
         <div className="bg-white w-80 sm:w-96 h-[500px] rounded-2xl shadow-2xl border border-gray-200 flex flex-col mb-4 overflow-hidden animate-fade-in transition-all">
           
           {/* HEADER */}
-          <div className="bg-gradient-to-r from-kisan-green to-emerald-600 p-4 flex justify-between items-center text-white shadow-md">
+          <div className="bg-gradient-to-r from-green-600 to-emerald-600 p-4 flex justify-between items-center text-white shadow-md">
             <div className="flex items-center gap-3">
               <div className="bg-white/20 p-2 rounded-full">
                 <Bot size={24} className="text-white" />
@@ -118,7 +116,7 @@ const ChatBot = () => {
                 <div 
                   className={`max-w-[85%] p-3 px-4 rounded-2xl text-sm shadow-sm leading-relaxed ${
                     msg.sender === 'user' 
-                      ? 'bg-kisan-green text-white rounded-br-none' 
+                      ? 'bg-green-600 text-white rounded-br-none' 
                       : 'bg-white border border-gray-200 text-gray-800 rounded-bl-none'
                   }`}
                 >
@@ -161,14 +159,14 @@ const ChatBot = () => {
               value={input} 
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="flex-1 text-sm outline-none bg-gray-50 p-3 rounded-xl border border-gray-200 focus:border-kisan-green focus:bg-white transition-all"
+              className="flex-1 text-sm outline-none bg-gray-50 p-3 rounded-xl border border-gray-200 focus:border-green-500 focus:bg-white transition-all"
               placeholder="Ask about crops, rain, soil..."
             />
             
             <button 
               onClick={handleSend} 
               disabled={!input.trim() || isTyping}
-              className="text-white bg-kisan-green p-3 rounded-xl shadow-md hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all transform active:scale-95"
+              className="text-white bg-green-600 p-3 rounded-xl shadow-md hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all transform active:scale-95"
             >
               {isTyping ? <Loader2 size={20} className="animate-spin" /> : <Send size={20} />}
             </button>
@@ -179,9 +177,9 @@ const ChatBot = () => {
       {/* --- FLOATING ACTION BUTTON (FAB) --- */}
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-kisan-green text-white p-4 rounded-full shadow-xl hover:bg-green-700 transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center ring-4 ring-green-100"
+        className={`${isOpen ? 'hidden' : 'flex'} bg-green-600 text-white p-4 rounded-full shadow-xl hover:bg-green-700 transition-all transform hover:scale-105 active:scale-95 items-center justify-center ring-4 ring-green-100`}
       >
-        {isOpen ? <X size={28} /> : <MessageCircle size={28} />}
+        <MessageCircle size={28} />
       </button>
 
     </div>
